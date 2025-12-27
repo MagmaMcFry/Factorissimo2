@@ -91,45 +91,57 @@ Chest.tick = function(conn)
 			-- Balance
 			local outside_contents = outside_inv.get_contents()
 			local inside_contents = inside_inv.get_contents()
-			for item, count in pairs(outside_contents) do
-				local count2 = inside_contents[item] or 0
+			for _, metadata in pairs(outside_contents) do
+				local item = metadata.name
+				local count = metadata.count
+				local quality = metadata.quality
+				local count2 = inside_inv.get_item_count{name = item, quality = quality} or 0
 				local diff = count-count2
 				if diff > 1 then
-					local count2 = inside_inv.insert{name = item, count = math.floor(diff/2)}
+					count2 = inside_inv.insert{name = item, count = math.floor(diff/2), quality = quality}
 					if count2 > 0 then
-						outside_inv.remove{name = item, count = count2}
+						outside_inv.remove{name = item, count = count2, quality = quality}
 					end
 				elseif diff < -1 then
-					local count2 = outside_inv.insert{name = item, count = math.floor(-diff/2)}
+					count2 = outside_inv.insert{name = item, count = math.floor(-diff/2), quality = quality}
 					if count2 > 0 then
-						inside_inv.remove{name = item, count = count2}
+						inside_inv.remove{name = item, count = count2, quality = quality}
 					end
 				end
 			end
-			for item, count in pairs(inside_contents) do
-				if count > 1 and not outside_contents[item] then
-					local count2 = outside_inv.insert{name = item, count = math.floor(count/2)}
+			for _, metadata in pairs(inside_contents) do
+				local item = metadata.name
+				local count = metadata.count
+				local quality = metadata.quality
+				if count > 1 and outside_inv.get_item_count{name = item, quality = quality} < count then
+					local count2 = outside_inv.insert{name = item, count = math.floor(count/2), quality = quality}
 					if count2 > 0 then
-						inside_inv.remove{name = item, count = count2}
+						inside_inv.remove{name = item, count = count2, quality = quality}
 					end
 				end
 			end
 		elseif mode == 1 then
 			-- Inwards
 			local outside_contents = outside_inv.get_contents()
-			for item, count in pairs(outside_contents) do
-				local count2 = inside_inv.insert{name = item, count = count}
+			for _, metadata in pairs(outside_contents) do
+				local item = metadata.name
+				local count = metadata.amount
+				local quality = metadata.quality
+				local count2 = inside_inv.insert{name = item, count = count, quality = quality}
 				if count2 > 0 then
-					outside_inv.remove{name = item, count = count2}
+					outside_inv.remove{name = item, count = count2, quality = quality}
 				end
 			end
 		else
 			-- Outwards
 			local inside_contents = inside_inv.get_contents()
-			for item, count in pairs(inside_contents) do
-				local count2 = outside_inv.insert{name = item, count = count}
+			for _, metadata in pairs(inside_contents) do
+				local item = metadata.name
+				local count = metadata.amount
+				local quality = metadata.quality
+				local count2 = outside_inv.insert{name = item, count = count, quality = quality}
 				if count2 > 0 then
-					inside_inv.remove{name = item, count = count2}
+					inside_inv.remove{name = item, count = count2, quality = quality}
 				end
 			end
 		end
