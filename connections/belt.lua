@@ -111,8 +111,12 @@ Belt.tick = function (conn)
 		local contents = f1.get_contents()
 		local item = contents[1]
 		if item ~= nil then
-			if t1.insert_at(conn.insert_pos, {name = item.name, count = item.count, quality=item.quality}, 4) then
-				f1.remove_item{name = item.name, count = item.count, quality=item.quality}
+			local amount = 1
+			if item.count > 3 then
+				amount = 4
+			end
+			if t1.insert_at(conn.insert_pos, {name = item.name, count = amount, quality=item.quality}, 4) then
+				f1.remove_item{name = item.name, count = amount, quality=item.quality}
 			end
 		end
 		local f2 = conn.from_line_2
@@ -120,8 +124,12 @@ Belt.tick = function (conn)
 		contents = f2.get_contents()
 		item = contents[1]
 		if item ~= nil then
-			if t2.insert_at(conn.insert_pos, {name = item.name, count = item.count, quality=item.quality}, 4) then
-				f2.remove_item{name = item.name, count = item.count, quality=item.quality}
+			local amount = 1
+			if item.count > 3 then
+				amount = 4
+			end
+			if t2.insert_at(conn.insert_pos, {name = item.name, count = amount, quality=item.quality}, 4) then
+				f2.remove_item{name = item.name, count = amount, quality=item.quality}
 			end
 		end
 		conn.offset = (conn.offset % #(conn.delays)) + 1
