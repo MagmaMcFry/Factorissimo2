@@ -67,26 +67,33 @@ Circuit.tick = function(conn)
 	local from = conn.from -- This is a lamp entity
 	local to = conn.to -- This is a constant-combinator entity
 	if from.valid and to.valid then
-		local control_behavior = to.get_or_create_control_behavior()
-		if control_behavior.enabled then
-			local red_network = from.get_circuit_network(defines.wire_type.red)
+		local control_behavior_to = to.get_or_create_control_behavior()
+		local control_behavior_from = from.get_or_create_control_behavior()
+		if control_behavior_to.enabled then
+			local red_network = control_behavior_from.get_circuit_network(defines.wire_connector_id.circuit_red)
 			local red_signals = (red_network and red_network.signals) or {}
-			local green_network = from.get_circuit_network(defines.wire_type.green)
+			local green_network = control_behavior_from.get_circuit_network(defines.wire_connector_id.circuit_green)
 			local green_signals = (green_network and green_network.signals) or {}
-			local i = #red_signals
+			local transfer = {}
+			for _, signal in pairs(red_signals) do
+				transfer[signal.signal.name] = signal
+			end
 			for _, signal in pairs(green_signals) do
-				i = i+1
-				red_signals[i] = signal
+				transfer[signal.signal.name] = signal
 			end
-			local transferred_signals = {}
-			for j=1,math.min(15,i) do --15 is the constant combinator slot count
-				local signal = red_signals[j]
-				signal.index = j
-				transferred_signals[j] = signal
+			control_behavior_to.remove_section(1)
+			local section = control_behavior_to.add_section()
+			local index = 1
+			for _, entry in pairs(transfer) do
+				local signal = entry.signal
+				local count = entry.count
+				section.set_slot(index, {value = {
+					type = signal.type or "item",
+					name = signal.name,
+					quality = signal.quality or "normal"
+				}, min = count})
+				index = index + 1
 			end
-			
-			-- This call is ridiculously slow, it takes up to 0.1 ms PER SIGNAL. Nothing we can do about that
-			control_behavior.parameters = transferred_signals
 		end
 		return conn._settings.delay or DEFAULT_DELAY
 	else
